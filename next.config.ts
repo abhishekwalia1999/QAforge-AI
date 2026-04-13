@@ -1,0 +1,47 @@
+import type { NextConfig } from "next";
+
+const cspHeader = `
+    default-src 'self';
+    script-src 'self' 'unsafe-eval' 'unsafe-inline';
+    style-src 'self' 'unsafe-inline';
+    img-src 'self' blob: data: https://backend.qaforgeai.com https://qaforgeai.com;
+    font-src 'self';
+    object-src 'none';
+    base-uri 'self';
+    form-action 'self';
+    frame-ancestors 'none';
+    connect-src 'self' https://backend.qaforgeai.com;
+    upgrade-insecure-requests;
+`
+  .replace(/\s{2,}/g, " ")
+  .trim();
+
+const nextConfig: NextConfig = {
+  async headers() {
+    return [
+      {
+        source: "/(.*)",
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value: cspHeader,
+          },
+        ],
+      },
+    ];
+  },
+  async rewrites() {
+    return [
+      {
+        source: "/api/:path*",
+        destination: "https://backend.qaforgeai.com/api/:path*",
+      },
+      {
+        source: "/uploads/:path*",
+        destination: "https://backend.qaforgeai.com/uploads/:path*",
+      },
+    ];
+  },
+};
+
+export default nextConfig;
